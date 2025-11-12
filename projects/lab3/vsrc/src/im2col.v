@@ -35,17 +35,18 @@ module im2col #(
   reg [1:0] cur_state, next_state;
 
   // 循环计数器(不过用的是if)
-  reg [$clog2(IMG_W)-1:0] out_x;
-  reg [$clog2(IMG_H)-1:0] out_y;
-  reg [$clog2(FILTER_SIZE)-1:0] kernel_x;
-  reg [$clog2(FILTER_SIZE)-1:0] kernel_y;
-  reg [$clog2(IMG_C)-1:0] in_c;
+  reg [($clog2(IMG_W) > 0       ? $clog2(IMG_W)       : 1) -1:0] out_x;
+  reg [($clog2(IMG_H) > 0       ? $clog2(IMG_H)       : 1) -1:0] out_y;
+  reg [($clog2(FILTER_SIZE) > 0 ? $clog2(FILTER_SIZE) : 1) -1:0] kernel_x;
+  reg [($clog2(FILTER_SIZE) > 0 ? $clog2(FILTER_SIZE) : 1) -1:0] kernel_y;
+  reg [($clog2(IMG_C) > 0       ? $clog2(IMG_C)       : 1) -1:0] in_c;
 
   // 用于地址计算的中间值
-  reg [$clog2(IMG_W)-1:0] in_x;
-  reg [$clog2(IMG_H)-1:0] in_y;
-  reg [$clog2(OUT_ROWS)-1:0] cur_row;
-  reg [$clog2(OUT_COLS)-1:0] cur_col;
+  reg [($clog2(IMG_W) > 0    ? $clog2(IMG_W)    : 1) -1:0] in_x;
+  reg [($clog2(IMG_H) > 0    ? $clog2(IMG_H)    : 1) -1:0] in_y;
+  reg [($clog2(OUT_ROWS) > 0 ? $clog2(OUT_ROWS) : 1) -1:0] cur_row;
+  reg [($clog2(OUT_COLS) > 0 ? $clog2(OUT_COLS) : 1) -1:0] cur_col;
+
 
   reg padding_flag;  // 等于1时,表示像内存中写入0, 即填充的数据.
 
@@ -120,7 +121,7 @@ module im2col #(
   // 状态机
   always @(posedge clk) begin
     if (!rst_n) begin
-      cur_state <= S_IDLE;
+      cur_state  <= S_IDLE;
       next_state <= S_IDLE;
     end else begin
       cur_state <= next_state;
@@ -133,7 +134,7 @@ module im2col #(
         if (done) begin
           next_state <= S_IDLE;
         end else begin
-          next_state = S_CALC;
+          next_state <= S_CALC;
         end
       end
       S_CALC: begin
@@ -146,6 +147,8 @@ module im2col #(
           //到这里的时候,已经写完数据了
           next_state <= S_IDLE;
         end
+      end
+      default: begin
       end
 
     endcase
